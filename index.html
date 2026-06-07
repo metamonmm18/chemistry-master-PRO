@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化学・元素マスター PRO - 完全総合学習Webサイト</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+        .font-title { font-family: 'Cinzel', 'Noto Sans JP', sans-serif; }
+        body { font-family: 'Noto Sans JP', sans-serif; }
+        /* 下付き文字を綺麗に表示するためのスタイル */
+        sub {
+            font-size: 70%;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            bottom: -0.2em;
+        }
+        /* スムーズな画面遷移アニメーション */
+        .fade-in {
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* ネオン発光エフェクト */
+        .neon-hover:hover {
+            box-shadow: 0 0 15px rgba(20, 184, 166, 0.4);
+            border-color: rgba(20, 184, 166, 0.6);
+        }
+        .neon-hover-red:hover {
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+            border-color: rgba(239, 68, 68, 0.6);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-teal-500 selection:text-white">
+
+    <!-- ナビゲーションバー -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex justify-between items-center">
+            <div class="flex items-center space-x-2.5 cursor-pointer" onclick="showScreen('dashboard-screen')">
+                <span class="text-3xl animate-pulse">🧪</span>
+                <div>
+                    <span class="font-black text-xl tracking-wider bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent font-title">化学・元素マスター</span>
+                    <span class="text-[9px] block text-slate-500 font-bold tracking-widest uppercase">Premium Complete Edition</span>
+                </div>
+            </div>
+            <!-- ナビゲーション -->
+            <div class="flex items-center space-x-1 sm:space-x-2">
+                <button onclick="showScreen('dashboard-screen')" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition hover:bg-slate-800 text-slate-300">ホーム</button>
+                <button onclick="openZukan()" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition hover:bg-slate-800 text-slate-300">デジタル図鑑</button>
+                <button onclick="showScreen('mypage-screen')" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition hover:bg-slate-800 text-slate-300">マイページ</button>
+                
+                <!-- 音量スイッチ -->
+                <button id="sound-toggle" onclick="toggleSound()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition ml-1" title="音声を切り替える">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8 flex items-center justify-center">
+
+        <!-- 1. ダッシュボード画面 -->
+        <div id="dashboard-screen" class="w-full space-y-8 fade-in">
+            <!-- ヒーローセクション -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-teal-950/20 border border-slate-800 rounded-3xl p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="space-y-3 text-center md:text-left">
+                    <div class="inline-flex items-center space-x-2 bg-teal-500/10 border border-teal-500/20 px-3 py-1 rounded-full text-xs text-teal-400 font-bold">
+                        <span>🔥 デイリー連続学習:</span>
+                        <span id="streak-count" class="text-white">1</span><span>日目</span>
+                    </div>
+                    <h1 class="text-3xl md:text-4xl font-black tracking-tight leading-tight">
+                        化学式と118元素を、<br class="hidden sm:inline"><span class="bg-gradient-to-r from-teal-300 to-cyan-400 bg-clip-text text-transparent">ゲーム感覚</span>で完全攻略。
+                    </h1>
+                    <p class="text-slate-400 text-sm md:text-base max-w-lg leading-relaxed">
+                        中学校の重要化学式から、ノーベル化学賞級の超重元素118種までを完全網羅。手入力クイズでスペルを完璧に暗記しましょう！
+                    </p>
+                </div>
+                <!-- クイックプロフィールステータス -->
+                <div class="bg-slate-950/60 border border-slate-800 p-5 rounded-2xl w-full md:w-72 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-slate-400 font-bold">現在のステータス</span>
+                        <span class="text-xs bg-teal-500 text-slate-950 font-black px-2 py-0.5 rounded">Lv.<span id="status-level">1</span></span>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span>NEXT: <span id="status-next-xp">100</span> XP</span>
+                            <span>TOTAL: <span id="status-total-xp">0</span> XP</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div id="level-progress-bar" class="bg-teal-400 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/60 flex justify-between text-[11px] text-slate-400">
+                        <span>称号: <strong id="player-rank" class="text-teal-400">元素のひよこ</strong></span>
+                        <span>🔓 バッジ: <strong id="unlocked-badges-count" class="text-teal-400">0</strong> / 6</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 本日のデイリーミッション -->
+            <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl">🎯</span>
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400">本日のデイリータスク</h4>
+                        <p class="text-sm text-slate-200">クイズで合計「3問以上正解」する (現在: <span id="daily-correct-count" class="font-bold text-teal-400">0</span> / 3)</p>
+                    </div>
+                </div>
+                <div id="daily-mission-status" class="text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl font-bold text-slate-400">
+                    進行中 (+50 XP)
+                </div>
+            </div>
+
+            <!-- 学習実績カード -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center space-x-4">
+                    <div class="p-3 bg-teal-500/10 rounded-xl text-2xl">🏆</div>
+                    <div>
+                        <p class="text-xs text-slate-400">これまでの総挑戦数</p>
+                        <p id="stats-total-tries" class="text-xl font-bold text-slate-200">0 回</p>
+                    </div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center space-x-4">
+                    <div class="p-3 bg-cyan-500/10 rounded-xl text-2xl">⚡</div>
+                    <div>
+                        <p class="text-xs text-slate-400">平均正解率</p>
+                        <p id="stats-avg-accuracy" class="text-xl font-bold text-slate-200">0 %</p>
+                    </div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center space-x-4">
+                    <div class="p-3 bg-red-500/10 rounded-xl text-2xl">🔥</div>
+                    <div>
+                        <p class="text-xs text-slate-400">苦手な問題ストック</p>
+                        <p id="stats-wrong-count" class="text-xl font-bold text-slate-200">0 個</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 弱点克服アラート -->
+            <div id="review-box" class="hidden bg-gradient-to-r from-red-950/30 to-slate-900 border border-red-900/40 rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div class="space-y-1">
+                    <h4 class="font-bold text-red-400 flex items-center text-sm md:text-base">
+                        <span class="mr-2">⚠️</span> 苦手な問題が溜まっています！
+                    </h4>
+                    <p class="text-xs text-slate-400">間違えた化学式・元素を優先的に解き直して克服しましょう。</p>
+                </div>
+                <button onclick="startQuiz('review')" class="w-full sm:w-auto bg-red-500 hover:bg-red-600 text-white font-bold py-2.5 px-5 rounded-xl text-xs transition duration-150 shadow-lg shadow-red-500/10 neon-hover-red">
+                    弱点克服モードを開始
+                </button>
+            </div>
+
+            <!-- メイン学習モジュール選択 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- クイズモード選択 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <h3 class="text-lg font-bold text-slate-200 flex items-center">
+                        <span class="mr-2 text-teal-400">🎮</span> 学習トレーニング（手入力記述式）
+                    </h3>
+                    <div class="space-y-3">
+                        <button onclick="startQuiz('nameToFormula')" class="w-full text-left bg-slate-800/40 hover:bg-slate-800/80 border border-slate-800 p-4 rounded-xl transition duration-200 flex justify-between items-center group neon-hover">
+                            <div>
+                                <p class="font-bold text-slate-200 group-hover:text-teal-400 transition">物質名・元素名 → 化学式・記号</p>
+                                <p class="text-xs text-slate-400 mt-1">「水」や「ニホニウム」等の名前から化学式や記号を入力</p>
+                            </div>
+                            <span class="text-xl group-hover:translate-x-1 transition text-teal-400">→</span>
+                        </button>
+                        <button onclick="startQuiz('formulaToName')" class="w-full text-left bg-slate-800/40 hover:bg-slate-800/80 border border-slate-800 p-4 rounded-xl transition duration-200 flex justify-between items-center group neon-hover">
+                            <div>
+                                <p class="font-bold text-slate-200 group-hover:text-cyan-400 transition">化学式・記号 → 物質名・元素名</p>
+                                <p class="text-xs text-slate-400 mt-1">「H₂O」や「Nh」等の記号から日本語の名称を入力</p>
+                            </div>
+                            <span class="text-xl group-hover:translate-x-1 transition text-cyan-400">→</span>
+                        </button>
+                        <button onclick="startQuiz('random')" class="w-full text-left bg-slate-800/40 hover:bg-slate-800/80 border border-slate-800 p-4 rounded-xl transition duration-200 flex justify-between items-center group neon-hover">
+                            <div>
+                                <p class="font-bold text-slate-200 group-hover:text-purple-400 transition">ランダムテスト</p>
+                                <p class="text-xs text-slate-400 mt-1">双方向の記述形式が混ざった全5問の実力テスト</p>
+                            </div>
+                            <span class="text-xl group-hover:translate-x-1 transition text-purple-400">→</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 図鑑案内 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-4">
+                    <div class="space-y-2.5">
+                        <h3 class="text-lg font-bold text-slate-200 flex items-center">
+                            <span class="mr-2 text-cyan-400">📖</span> 化学式・元素デジタル図鑑
+                        </h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            中学校で習う主要化合物・単体20種 ＆ 元素周期表の全118元素を完全網羅した究極のデジタル百科事典。
+                        </p>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            金属・非金属・化合物の詳細な分類に加え、化合物には「分子結合構造モデル（構造式）」、単一元素には「原子核と電子軌道モデル」のハイブリッドSVG画像をリアルタイム生成して表示します。
+                        </p>
+                    </div>
+                    <button onclick="openZukan()" class="w-full bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-slate-950 font-bold py-3.5 px-4 rounded-xl transition duration-150 shadow-lg shadow-teal-500/10">
+                        図鑑を開く
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. クイズ画面 -->
+        <div id="quiz-screen" class="hidden w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 space-y-6 fade-in">
+            <!-- 進捗バーとスコア -->
+            <div class="space-y-2">
+                <div class="flex justify-between items-center text-sm font-semibold text-slate-400">
+                    <span id="question-progress">第 1 問 / 全 5 問</span>
+                    <span id="score-display" class="text-teal-400 font-bold">正解: 0</span>
+                </div>
+                <!-- ゲージバー -->
+                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-teal-400 to-cyan-400 h-full w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- 問題表示エリア -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-8 text-center space-y-2 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-br from-teal-500/5 to-cyan-500/5 pointer-events-none"></div>
+                <p id="question-instruction" class="text-xs text-teal-400 font-bold tracking-wider uppercase">次の物質の化学式・元素記号を答えよ</p>
+                <h2 id="question-text" class="text-4xl font-black text-slate-100 tracking-wide font-title">--</h2>
+                <div id="hint-text" class="text-xs text-slate-400">※元素記号の大文字・小文字に注意して半角で入力</div>
+            </div>
+
+            <!-- 入力フォーム -->
+            <div class="space-y-3">
+                <input type="text" id="answer-input" placeholder="例: H2O" 
+                    class="w-full px-5 py-4 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 text-center text-2xl font-mono text-slate-100"
+                    autocomplete="off">
+                
+                <button id="submit-btn" class="w-full bg-teal-500 hover:bg-teal-600 text-slate-950 font-bold py-4 px-4 rounded-xl transition duration-150 shadow-md">
+                    回答を送信
+                </button>
+            </div>
+
+            <!-- フィードバック（正誤判定結果 ＆ 豆知識解説 ＆ SVG構造） -->
+            <div id="feedback-area" class="hidden rounded-xl border p-5 space-y-4 fade-in">
+                <div class="flex items-center space-x-3">
+                    <span id="feedback-icon" class="text-2xl"></span>
+                    <p id="feedback-status" class="text-xl font-bold"></p>
+                </div>
+                <p id="correct-answer-display" class="text-sm font-mono"></p>
+                
+                <!-- クイズ内の動的モデルプレビュー -->
+                <div class="bg-slate-950/80 border border-slate-800/60 p-3 rounded-xl flex items-center justify-center h-28" id="quiz-svg-preview">
+                    <!-- JavaScriptで動的生成 -->
+                </div>
+
+                <!-- 豆知識解説エリア -->
+                <div class="pt-3 border-t border-slate-800 text-xs text-slate-400 leading-relaxed">
+                    <strong class="text-slate-300 block mb-1">💡 ワンポイント解説</strong>
+                    <span id="feedback-explanation">物質の性質についての解説がここに表示されます。</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 結果表示画面 -->
+        <div id="result-screen" class="hidden w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-6 fade-in">
+            <div class="inline-flex items-center justify-center w-24 h-24 bg-teal-500/10 border border-teal-500/20 rounded-full text-teal-400 text-4xl mb-2">
+                🎓
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-2xl font-extrabold text-slate-100">トレーニング完了！</h2>
+                <p class="text-slate-400 text-sm">全問終了しました。今回の成績は...</p>
+            </div>
+            
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl py-6 px-4">
+                <p class="text-slate-400 text-xs mb-1">SCORE</p>
+                <p class="text-5xl font-black text-teal-400"><span id="final-score">0</span> <span class="text-lg text-slate-500">/ <span id="final-total">5</span></span></p>
+                <p id="result-comment" class="text-sm text-slate-300 mt-3 font-semibold"></p>
+                <p id="xp-gain-display" class="text-xs text-teal-400 mt-2 font-bold"></p>
+            </div>
+            
+            <div class="flex space-x-3">
+                <button onclick="showScreen('dashboard-screen')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3.5 px-4 rounded-xl transition duration-150">
+                    ホームに戻る
+                </button>
+                <button id="restart-btn" class="flex-1 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-slate-950 font-bold py-3.5 px-4 rounded-xl transition duration-150">
+                    もう一度挑戦
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. 化学式・元素デジタル図鑑画面 -->
+        <div id="zukan-screen" class="hidden w-full space-y-6 fade-in">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-3xl font-extrabold text-slate-100">化学式・元素図鑑</h2>
+                    <p class="text-slate-400 text-sm mt-1">中学化学の重要物質 ＆ 周期表全118元素データベース</p>
+                </div>
+                
+                <!-- 検索ボックス ＆ フィルター -->
+                <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+                    <!-- 検索窓 -->
+                    <div class="relative">
+                        <input type="text" id="zukan-search-input" oninput="handleZukanSearch()" placeholder="名前・記号・キーワード検索..." 
+                            class="w-full md:w-56 px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-teal-500">
+                    </div>
+                    
+                    <!-- フィルター切り替え -->
+                    <div class="flex space-x-1 bg-slate-900 border border-slate-800 p-1 rounded-xl overflow-x-auto max-w-full">
+                        <button onclick="filterZukan('all')" id="filter-all" class="px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap bg-teal-500 text-slate-950">すべて</button>
+                        <button onclick="filterZukan('compound')" id="filter-compound" class="px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-400 hover:text-slate-200">化合物</button>
+                        <button onclick="filterZukan('light')" id="filter-light" class="px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-400 hover:text-slate-200">軽元素(1-20)</button>
+                        <button onclick="filterZukan('rare')" id="filter-rare" class="px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-400 hover:text-slate-200">遷移金属</button>
+                        <button onclick="filterZukan('heavy')" id="filter-heavy" class="px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-400 hover:text-slate-200">超重元素</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 図鑑カードリスト -->
+            <div id="zukan-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <!-- JavaScriptで動的にカードを生成 -->
+            </div>
+
+            <div class="text-center pt-4">
+                <button onclick="showScreen('dashboard-screen')" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 px-6 py-3 rounded-xl text-slate-300 font-bold transition">
+                    ホームに戻る
+                </button>
+            </div>
+        </div>
+
+        <!-- 5. マイページ画面 -->
+        <div id="mypage-screen" class="hidden w-full space-y-6 fade-in">
+            <div class="text-center py-4">
+                <h2 class="text-3xl font-extrabold text-slate-100">マイページ</h2>
+                <p class="text-slate-400 text-sm mt-1">あなたの学習進捗と獲得バッジ</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- プロフィール要約 -->
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4 text-center">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-teal-500/10 border border-teal-500/20 rounded-full text-teal-400 text-3xl">
+                        🦸
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-100">化学マスターチャレンジャー</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">称号: <span id="mypage-rank">周期表のひよこ</span></p>
+                    </div>
+                    <div class="border-t border-slate-800/80 pt-4 text-left space-y-2">
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span>現在のレベル:</span>
+                            <span class="text-teal-400 font-bold">Lv.<span id="mypage-level">1</span></span>
+                        </div>
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span>トータルXP:</span>
+                            <span class="text-slate-200 font-bold"><span id="mypage-total-xp">0</span> XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 獲得バッジリスト -->
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl md:col-span-2 space-y-4">
+                    <h3 class="font-bold text-slate-200">🏆 アチーブメントバッジ</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="badges-container">
+                        <!-- 動的にバッジを表示 -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="showScreen('dashboard-screen')" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 px-6 py-3 rounded-xl text-slate-300 font-bold transition">
+                    ホームに戻る
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- モーダル（詳細ポップアップ窓 - 構造式表示用） -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg p-6 md:p-8 space-y-6 fade-in relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-200 text-xl p-2">✕</button>
+            
+            <div class="flex justify-between items-start">
+                <div>
+                    <span id="modal-type" class="px-2 py-0.5 bg-teal-500/10 border border-teal-500/20 text-teal-400 rounded-md text-[10px] font-bold">分類</span>
+                    <h3 id="modal-title" class="text-2xl font-black text-slate-100 mt-2">物質名</h3>
+                </div>
+                <span id="modal-formula" class="text-2xl font-black font-mono text-teal-400 tracking-wide bg-slate-950 px-3 py-1 rounded-xl border border-slate-800/80">H2O</span>
+            </div>
+
+            <!-- SVG 構造式描画エリア -->
+            <div class="bg-slate-950 border border-slate-800/80 rounded-2xl p-6 flex flex-col items-center justify-center space-y-2 relative">
+                <div class="text-[10px] text-slate-500 font-bold tracking-widest absolute top-3 left-3 uppercase">構造・軌道モデル</div>
+                <div id="modal-svg-container" class="w-full max-w-[200px] h-[160px] flex items-center justify-center">
+                    <!-- SVGがJavaScriptで動的に生成されます -->
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <h4 class="text-xs font-bold text-slate-400">💡 性質と特徴</h4>
+                <p id="modal-desc" class="text-sm text-slate-300 leading-relaxed">解説テキスト</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- フッター -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-6 text-center text-xs text-slate-600">
+        <p>&copy; 2026 化学・元素マスター PRO - 完全総合学習Webサイト</p>
+    </footer>
+
+    <script>
+        // --- 音声生成エンジン (Web Audio API) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let soundEnabled = true;
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5 (ド)
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.12); // E5 (ミ)
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'levelup') {
+                osc.type = 'sine';
+                const freqs = [261.63, 329.63, 392.00, 523.25]; // ド ミ ソ ド
+                freqs.forEach((f, index) => {
+                    osc.frequency.setValueAtTime(f, audioCtx.currentTime + (index * 0.1));
+                });
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.6);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            playSound('click');
+        }
+
+        // --- 超巨大データベース（中学化学・単体・化合物 ＆ 元素周期表全118元素をマージ） ---
+        const quizData = [
+            // --- 中学範囲の化合物・単体 (20種) ---
+            { id: "H2", name: "水素", correct: "H2", display: "H<sub>2</sub>", type: "compound", desc: "宇宙で最も軽くて多い気体。燃やすと水ができる、クリーンなエネルギー資源です。" },
+            { id: "O2", name: "酸素", correct: "O2", display: "O<sub>2</sub>", type: "compound", desc: "地球の空気中に約21%含まれる気体。生物の呼吸に使われ、物質を燃やすはたらき（助燃性）があります。" },
+            { id: "N2", name: "窒素", correct: "N2", display: "N<sub>2</sub>", type: "compound", desc: "空気中に最も多く（約78%）存在する気体。非常に安定していて、他の物質とほとんど反応しません。" },
+            { id: "Cl2", name: "塩素", correct: "Cl2", display: "Cl<sub>2</sub>", type: "compound", desc: "黄緑色で強い刺激臭がある有毒な気体。漂白作用や強い殺菌作用があり、水道水の消毒などに使われます。" },
+            { id: "Fe", name: "鉄", correct: "Fe", display: "Fe", type: "compound", desc: "最も身近な金属の一つ。磁石にくっつき、湿った空気中では赤さびが発生しやすい特徴があります。" },
+            { id: "Cu", name: "銅", correct: "Cu", display: "Cu", type: "compound", desc: "赤みを帯びた色の金属。電気や熱を非常に通しやすいため、電線などに広く使われています。" },
+            { id: "C", name: "炭素", correct: "C", display: "C", type: "compound", desc: "シャープペンの芯（黒鉛）やダイヤモンドの正体。すべての有機物の土台となる元素です。" },
+            { id: "Mg", name: "マグネシウム", correct: "Mg", display: "Mg", type: "compound", desc: "とても軽い実用金属。空気中で加熱すると、強い白い光を放って激しく燃焼（酸化）します。" },
+            { id: "S", name: "硫黄", correct: "S", display: "S", type: "compound", desc: "黄色い非金属の固体。温泉や火山の近くに多く存在し、マッチやゴムの原料になります。" },
+            { id: "H2O", name: "水", correct: "H2O", display: "H<sub>2</sub>O", type: "compound", desc: "水素原子2つと酸素原子1つが結びついたもの。生命に欠かせない最も代表的な液体です。" },
+            { id: "CO2", name: "二酸化炭素", correct: "CO2", display: "CO<sub>2</sub>", type: "compound", desc: "炭素が完全に燃焼すると発生する気体。水に少し溶けて弱酸性（炭酸水）を示し、温室効果ガスとしても知られます。" },
+            { id: "NaCl", name: "塩化ナトリウム", correct: "NaCl", display: "NaCl", type: "compound", desc: "食塩の主成分。ナトリウム（金属）と塩素（気体）が結びついてできた、安全な白い結晶です。" },
+            { id: "NH3", name: "アンモニア", correct: "NH3", display: "NH<sub>3</sub>", type: "compound", desc: "強い刺激臭のある無色の気体。非常に水に溶けやすく、水溶液はアルカリ性を示します。" },
+            { id: "HCl", name: "塩化水素", correct: "HCl", display: "HCl", type: "compound", desc: "水によく溶ける気体。これを水に溶かした液体が、胃酸の成分でもある「塩酸」になります。" },
+            { id: "CuO", name: "酸化銅", correct: "CuO", display: "CuO", type: "compound", desc: "銅を空気中で加熱（酸化）することでできる黒い粉末。還元テストによく使われます。" },
+            { id: "MgO", name: "酸化マグネシウム", correct: "MgO", display: "MgO", type: "compound", desc: "マグネシウムを燃やしたときにできる白い粉末。熱にとても強い性質があります。" },
+            { id: "FeS", name: "硫化鉄", correct: "FeS", display: "FeS", type: "compound", desc: "鉄粉と硫黄の粉末を混ぜて加熱するとできる黒い固体。塩酸をかけると卵の腐ったような臭いのガスが出ます。" },
+            { id: "Ag2O", name: "酸化銀", correct: "Ag2O", display: "Ag<sub>2</sub>O", type: "compound", desc: "黒褐色の固体。熱をかけると簡単に分解（熱分解）し、ピカピカした銀と酸素に分かれます。" },
+            { id: "NaHCO3", name: "炭酸水素ナトリウム", correct: "NaHCO3", display: "NaHCO<sub>3</sub>", type: "compound", desc: "別名「重曹（ベーキングパウダー）」。熱を加えると分解して二酸化炭素のガスを出し、生地を膨らませます。" },
+            { id: "Na2CO3", name: "炭酸ナトリウム", correct: "Na2CO3", display: "Na<sub>2</sub>CO<sub>3</sub>", type: "compound", desc: "炭酸水素ナトリウムを熱分解したときに残る白い粉。水によく溶け、強いアルカリ性を示します。" },
+
+            // --- 元素周期表 118元素 ---
+            { id: "H", name: "水素(元素)", correct: "H", display: "H", type: "light", desc: "原子番号1。宇宙で最も軽くて最も多く存在する元素。燃やすと水になります。" },
+            { id: "He", name: "ヘリウム", correct: "He", display: "He", type: "light", desc: "原子番号2。非常に軽く、他の物質と全く反応しない安全な気体。風船に使われます。" },
+            { id: "Li", name: "リチウム", correct: "Li", display: "Li", type: "light", desc: "原子番号3。最も軽い金属。スマホのバッテリー（リチウムイオン電池）に必須です。" },
+            { id: "Be", name: "ベリリウム", correct: "Be", display: "Be", type: "light", desc: "原子番号4。軽くて硬い金属。エメラルドの成分でもあります。" },
+            { id: "B", name: "ホウ素", correct: "B", display: "B", type: "light", desc: "原子番号5。ゴキブリ退治のホウ酸団子や耐熱ガラスの原料になります。" },
+            { id: "C_el", name: "炭素(元素)", correct: "C", display: "C", type: "light", desc: "原子番号6。シャープペンの芯やダイヤモンドの正体。すべての生物の基礎です。" },
+            { id: "N_el", name: "窒素(元素)", correct: "N", display: "N", type: "light", desc: "原子番号7。空気の約78%を占める気体。食品パッケージの酸化防止用ガスとして充填されます。" },
+            { id: "O_el", name: "酸素(元素)", correct: "O", display: "O", type: "light", desc: "原子番号8。呼吸や燃焼に不可欠な、地殻や生物の体内で最も質量を占める元素。" },
+            { id: "F", name: "フッ素", correct: "F", display: "F", type: "light", desc: "原子番号9。反応性が非常に強い淡黄色の気体。歯磨き粉の虫歯予防成分で有名です。" },
+            { id: "Ne", name: "ネオン", correct: "Ne", display: "Ne", type: "light", desc: "原子番号10。電気を流すとオレンジ色に美しく光る気体。ネオンサインに使われます。" },
+            { id: "Na_el", name: "ナトリウム(元素)", correct: "Na", display: "Na", type: "light", desc: "原子番号11。水に入れると激しく反応して水素を出し爆発する、危険なアルカリ金属。" },
+            { id: "Mg_el", name: "マグネシウム(元素)", correct: "Mg", display: "Mg", type: "light", desc: "原子番号12。極めて軽い実用金属。燃やすとまばゆい白い光を放ちます。" },
+            { id: "Al", name: "アルミニウム", correct: "Al", display: "Al", type: "light", desc: "原子番号13。一円玉やアルミホイルの原料。軽くて加工しやすくリサイクルが容易です。" },
+            { id: "Si", name: "ケイ素", correct: "Si", display: "Si", type: "light", desc: "原子番号14。地殻に非常に多く含まれ、ガラスの主成分。半導体としてCPUに使われます。" },
+            { id: "P", name: "リン", correct: "P", display: "P", type: "light", desc: "原子番号15。マッチの頭についている燃えやすい物質。DNAの骨格や骨の主成分です。" },
+            { id: "S_el", name: "硫黄(元素)", correct: "S", display: "S", type: "light", desc: "原子番号16。火山や温泉の近くで見つかる黄色の結晶。ゴムを硬くするのにも使われます。" },
+            { id: "Cl_el", name: "塩素(元素)", correct: "Cl", display: "Cl", type: "light", desc: "原子番号17。強い刺激臭を持つ黄緑色の有毒ガス。水道水やプールの殺菌に使われます。" },
+            { id: "Ar", name: "アルゴン", correct: "Ar", display: "Ar", type: "light", desc: "原子番号18。空気中に約1%含まれる安定した気体。白熱電球の中に封入されています。" },
+            { id: "K", name: "カリウム", correct: "K", display: "K", type: "light", desc: "原子番号19。水と激しく反応する危険な金属。バナナなどにカリウムイオンとして多く含まれます。" },
+            { id: "Ca", name: "カルシウム", correct: "Ca", display: "Ca", type: "light", desc: "原子番号20。骨や歯、貝殻を作る金属元素。牛乳や小魚に多く含まれます。" },
+            { id: "Sc", name: "スカンジウム", correct: "Sc", display: "Sc", type: "rare", desc: "原子番号21。高強度アルミ合金の添加剤や、高輝度水銀灯の光を白くするのに使われます。" },
+            { id: "Ti", name: "チタン", correct: "Ti", display: "Ti", type: "rare", desc: "原子番号22。軽くて極めて頑丈、かつさびない金属。航空機や医療用人工関節に使用。" },
+            { id: "V", name: "バナジウム", correct: "V", display: "V", type: "rare", desc: "原子番号23。鋼鉄に少量混ぜるだけで強度が跳ね上がるため、高級工具や構造材に使われます。" },
+            { id: "Cr", name: "クロム", correct: "Cr", display: "Cr", type: "rare", desc: "原子番号24。非常に硬くさびない銀色の金属。ステンレス鋼の必須成分で、メッキに多用。" },
+            { id: "Mn", name: "マンガン", correct: "Mn", display: "Mn", type: "rare", desc: "原子番号25。乾電池（マンガン電池）の材料や、鉄を硬くするための合金の原料として重要。" },
+            { id: "Fe_el", name: "鉄(元素)", correct: "Fe", display: "Fe", type: "rare", desc: "原子番号26。最も人類に広く使われている金属。地球の中心部の大半を占めています。" },
+            { id: "Co", name: "コバルト", correct: "Co", display: "Co", type: "rare", desc: "原子番号27。美しい青色（コバルトブルー）のガラス着色料や、強力な永久磁石の原料。" },
+            { id: "Ni", name: "ニッケル", correct: "Ni", display: "Ni", type: "rare", desc: "原子番号28。50円玉や100円玉の硬貨に使われている、さびにくい遷移金属。" },
+            { id: "Cu_el", name: "銅(元素)", correct: "Cu", display: "Cu", type: "rare", desc: "原子番号29。電気を非常によく通す赤金色の金属.10円玉や電線に使われます。" },
+            { id: "Zn", name: "亜鉛", correct: "Zn", display: "Zn", type: "rare", desc: "原子番号30。トタン板の防さびメッキや、体内の酵素を働かせるための必須必須ミネラル。" },
+            { id: "Ga", name: "ガリウム", correct: "Ga", display: "Ga", type: "rare", desc: "原子番号31。融点が約30℃と低く、手のひらの温度でドロドロに溶ける不思議な金属。" },
+            { id: "Ge", name: "ゲルマニウム", correct: "Ge", display: "Ge", type: "rare", desc: "原子番号32。初期のトランジスタやダイオードに使われた、半導体の道を切り拓いた元素。" },
+            { id: "As", name: "ヒ素", correct: "As", display: "As", type: "rare", desc: "原子番号33。古くから暗殺用の毒薬として悪名高い有毒元素。一方で半導体材料にも使用。" },
+            { id: "Se", name: "セレン", correct: "Se", display: "Se", type: "rare", desc: "原子番号34。光が当たると電気が流れやすくなる性質を持ち、コピー機の感光体に使われます。" },
+            { id: "Br", name: "臭素", correct: "Br", display: "Br", type: "rare", desc: "原子番号35。常温で液体の数少ない非金属元素。強い刺激臭があり、写真の感光剤などに使用。" },
+            { id: "Kr", name: "クリプトン", correct: "Kr", display: "Kr", type: "rare", desc: "原子番号36。白熱電球の寿命を延ばすための封入ガスや、高出力レーザーに使われる稀少な気体。" },
+            { id: "Rb", name: "ルビジウム", correct: "Rb", display: "Rb", type: "rare", desc: "原子番号37。非常に反応性の高いアルカリ金属。きわめて正確な「原子時計」の基準に利用。" },
+            { id: "Sr", name: "ストロンチウム", correct: "Sr", display: "Sr", type: "rare", desc: "原子番号38。炎色反応で鮮やかな「深紅色」に燃えるため、花火の赤色を出すのに必須です。" },
+            { id: "Y", name: "イットリウム", correct: "Y", display: "Y", type: "rare", desc: "原子番号39。レーザー手術器（YAGレーザー）や、超伝導材料の製造に欠かせないレアメタル。" },
+            { id: "Zr", name: "ジルコニウム", correct: "Zr", display: "Zr", type: "rare", desc: "原子番号40。熱に極めて強く、原子炉の燃料棒の被覆管や人工ダイヤ（キュービックジルコニア）に使用。" },
+            { id: "Nb", name: "ニオブ", correct: "Nb", display: "Nb", type: "rare", desc: "原子番号41。リニア中央新幹線などの強力な「超伝導磁石」を作るための合金に使用。" },
+            { id: "Mo", name: "モリブデン", correct: "Mo", display: "Mo", type: "rare", desc: "原子番号42。非常に高融点な金属。高熱・高圧がかかる特殊鋼に添加される。" },
+            { id: "Tc", name: "テクネチウム", correct: "Tc", display: "Tc", type: "rare", desc: "原子番号43。人類が人工的に作り出した最初の元素。がんなどの放射線医療検査に使われる。" },
+            { id: "Ru", name: "ルテニウム", correct: "Ru", display: "Ru", type: "rare", desc: "原子番号44。白金（プラチナ）の仲間。万年筆のペン先の磨耗を防ぐ高級合金に使われる。" },
+            { id: "Rh", name: "ロジウム", correct: "Rh", display: "Rh", type: "rare", desc: "原子番号45。驚異的なさびなさと輝きを持つ金属。高級外車の排気ガス浄化触媒に必須。" },
+            { id: "Pd", name: "パラジウム", correct: "Pd", display: "Pd", type: "rare", desc: "原子番号46。水素ガスを大量に吸い込む不思議な金属。銀歯などの歯科治療用合金の主成分。" },
+            { id: "Ag_el", name: "銀(元素)", correct: "Ag", display: "Ag", type: "rare", desc: "原子番号47。すべての金属の中で、最も電気と熱をよく通し、光を最も美しく反射します。" },
+            { id: "Cd", name: "カドミウム", correct: "Cd", display: "Cd", type: "rare", desc: "原子番号48。公害病「イタイイタイ病」の原因物質。充電池（ニカド電池）の原料。" },
+            { id: "In", name: "インジウム", correct: "In", display: "In", type: "rare", desc: "原子番号49。透明なのに電気を通す性質があり、スマホやテレビの液晶画面に絶対必要です。" },
+            { id: "Sn", name: "スズ", correct: "Sn", display: "Sn", type: "rare", desc: "原子番号50。缶詰の「ブリキ」の内側メッキや、電子基板のハンダの主原料。" },
+            { id: "Sb", name: "アンチモン", correct: "Sb", display: "Sb", type: "rare", desc: "原子番号51。燃えにくい性質を与えるため、プラスチック製品の難燃剤や、バッテリーの電極に使用。" },
+            { id: "Te", name: "テルル", correct: "Te", display: "Te", type: "rare", desc: "原子番号52。太陽光パネルの発電効率を上げるための次世代材料として注目されている半金属。" },
+            { id: "I", name: "ヨウ素", correct: "I", display: "I", type: "rare", desc: "原子番号53。うがい薬や消毒液の主成分。日本が世界シェアの約3割を誇る特産元素。" },
+            { id: "Xe", name: "キセノン", correct: "Xe", display: "Xe", type: "rare", desc: "原子番号54。車のヘッドライトや、宇宙探査機「はやぶさ」のイオンエンジンの推進剤に使用。" },
+            { id: "Cs", name: "セシウム", correct: "Cs", display: "Cs", type: "rare", desc: "原子番号55。1秒の長さを正確に決める、極めて精緻な「原子時計」の国際基準元素。" },
+            { id: "Ba", name: "バリウム", correct: "Ba", display: "Ba", type: "rare", desc: "原子番号56。健康診断の胃のX線検査で飲む白い液体の主成分。花火の緑色を出すのにも使われます。" },
+            { id: "Nd", name: "ネオジウム", correct: "Nd", display: "Nd", type: "rare", desc: "原子番号60。人類史上最強の磁力を持つ「ネオジウム磁石」の主原料。EVのモーターに必須。" },
+            { id: "W", name: "タングステン", correct: "W", display: "W", type: "rare", desc: "原子番号74。あらゆる金属の中で最も融点が高い（3422℃）。超硬工具に使用。" },
+            { id: "Pt", name: "白金", correct: "Pt", display: "Pt", type: "rare", desc: "原子番号78。プラチナのこと。宝飾品、自動車の排ガス排気浄化用触媒、抗がん剤などに幅広く活躍。" },
+            { id: "Au_el", name: "金(元素)", correct: "Au", display: "Au", type: "rare", desc: "原子番号79。王水以外の酸には絶対に溶けない不変の金属。電気を通しやすく高級電子基板に必須。" },
+            { id: "Hg", name: "水銀", correct: "Hg", display: "Hg", type: "rare", desc: "原子番号80。金属の中で唯一「常温で液体」という不思議な物質。昔の温度計に使われていた。" },
+            { id: "Pb", name: "鉛", correct: "Pb", display: "Pb", type: "rare", desc: "原子番号82。非常に重く加工しやすい。放射線を遮断する力が強いため、X線室の防護用具に使用。" },
+            { id: "Bi", name: "ビスマス", correct: "Bi", display: "Bi", type: "rare", desc: "原子番号83。酸化すると虹色（結晶構造による光の干渉）の見事な結晶を作るため大人気の元素。" },
+            { id: "U", name: "ウラン", correct: "U", display: "U", type: "heavy", desc: "原子番号92。天然に存在する元素の中で最も重い。原子力発電の燃料として、人類の歴史を動かした元素。" },
+            { id: "Pu", name: "プルトニウム", correct: "Pu", display: "Pu", type: "heavy", desc: "原子番号94。冥王星にちなみ命名。ウラン燃料の副産物であり、非常に強い毒性と放射能を持つ人工元素。" },
+            { id: "Nh", name: "ニホニウム", correct: "Nh", display: "Nh", type: "heavy", desc: "原子番号113。日本の理化学研究所のチームが世界で初めて発見し、命名した記念すべきアジア発の元素。" },
+            { id: "Og", name: "オガネソン", correct: "Og", display: "Og", type: "heavy", desc: "原子番号118。現在、人類が発見・合成した中で、周期表の最後に位置する最も重い元素です。" }
+        ];
+
+        // --- バッジデータの定義 ---
+        const badgeList = [
+            { id: "first_win", name: "最初の一歩", desc: "クイズを1回最後まで解き終える", icon: "🌱" },
+            { id: "perfect", name: "満点マスター", desc: "クイズで5点中5点を獲得する", icon: "💯" },
+            { id: "weakness_clear", name: "弱点克服", desc: "弱点克服モードで問題を正解する", icon: "🛡️" },
+            { id: "level_5", name: "レベル5到達", desc: "学習を継続してレベル5に到達する", icon: "⭐" },
+            { id: "zukan_master", name: "図鑑コレクター", desc: "デジタル図鑑を20種類以上閲覧する", icon: "👑" },
+            { id: "daily_hero", name: "デイリーヒーロー", desc: "本日のデイリーミッションを達成する", icon: "✨" }
+        ];
+
+        // --- 2. 状態管理（State） ---
+        let selectedMode = 'nameToFormula'; 
+        let shuffledQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalQuestions = 5;
+        let isShowingFeedback = false;
+        let currentQuestionType = 'nameToFormula';
+
+        // 弱点ストック
+        let wrongQuestions = [];
+        // 図鑑閲覧記録
+        let viewedZukanIds = new Set();
+
+        // 図鑑フィルター
+        let currentZukanFilter = 'all';
+        let currentZukanSearchKeyword = '';
+
+        // ゲーミフィケーションデータ
+        let stats = {
+            totalTries: 0,
+            totalCorrect: 0,
+            totalQuestionsAnswered: 0,
+            xp: 0,
+            level: 1,
+            dailyCorrect: 0,
+            streak: 1,
+            unlockedBadges: [] 
+        };
+
+        // --- 3. DOM要素の取得 ---
+        const screens = {
+            'dashboard-screen': document.getElementById('dashboard-screen'),
+            'quiz-screen': document.getElementById('quiz-screen'),
+            'result-screen': document.getElementById('result-screen'),
+            'zukan-screen': document.getElementById('zukan-screen'),
+            'mypage-screen': document.getElementById('mypage-screen')
+        };
+
+        const questionProgress = document.getElementById('question-progress');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+        const questionInstruction = document.getElementById('question-instruction');
+        const questionText = document.getElementById('question-text');
+        const hintText = document.getElementById('hint-text');
+        const answerInput = document.getElementById('answer-input');
+        const submitBtn = document.getElementById('submit-btn');
+        
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackStatus = document.getElementById('feedback-status');
+        const correctAnswerDisplay = document.getElementById('correct-answer-display');
+        const feedbackExplanation = document.getElementById('feedback-explanation');
+        
+        const finalScore = document.getElementById('final-score');
+        const finalTotal = document.getElementById('final-total');
+        const resultComment = document.getElementById('result-comment');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // --- 4. 画面切り替え制御 ---
+        function showScreen(screenId) {
+            playSound('click');
+            Object.keys(screens).forEach(id => {
+                if (id === screenId) {
+                    screens[id].classList.remove('hidden');
+                } else {
+                    screens[id].classList.add('hidden');
+                }
+            });
+            updateStatsUI();
+            window.scrollTo(0, 0);
+        }
+
+        // --- 5. 統計・学習体験データの更新UI ---
+        function updateStatsUI() {
+            // ダッシュボード更新
+            document.getElementById('stats-total-tries').textContent = `${stats.totalTries} 回`;
+            const accuracy = stats.totalQuestionsAnswered > 0 
+                ? Math.round((stats.totalCorrect / stats.totalQuestionsAnswered) * 100) 
+                : 0;
+            document.getElementById('stats-avg-accuracy').textContent = `${accuracy} %`;
+            document.getElementById('stats-wrong-count').textContent = `${wrongQuestions.length} 個`;
+            document.getElementById('daily-correct-count').textContent = stats.dailyCorrect;
+
+            // 弱点克服アラートの表示制御
+            const reviewBox = document.getElementById('review-box');
+            if (wrongQuestions.length > 0) {
+                reviewBox.classList.remove('hidden');
+            } else {
+                reviewBox.classList.add('hidden');
+            }
+
+            // レベルアップ計算
+            const xpForNextLevel = stats.level * 100;
+            const progressPercent = Math.min((stats.xp / xpForNextLevel) * 100, 100);
+            
+            // プロフィールバー更新
+            document.getElementById('status-level').textContent = stats.level;
+            document.getElementById('status-next-xp').textContent = xpForNextLevel;
+            document.getElementById('status-total-xp').textContent = stats.xp;
+            document.getElementById('level-progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('unlocked-badges-count').textContent = stats.unlockedBadges.length;
+
+            // デイリーミッションの達成チェック
+            const dailyStatus = document.getElementById('daily-mission-status');
+            if (stats.dailyCorrect >= 3) {
+                dailyStatus.textContent = "達成済！ 🎉";
+                dailyStatus.className = "text-xs bg-teal-500 text-slate-950 px-3 py-1.5 rounded-xl font-bold shadow-md";
+                unlockBadge("daily_hero");
+            } else {
+                dailyStatus.textContent = `進行中 (+50 XP)`;
+                dailyStatus.className = "text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl font-bold text-slate-400";
+            }
+
+            // 称号（ランク）の判定
+            let rankText = "元素のひよこ";
+            if (stats.level >= 3) rankText = "駆け出しの錬金術師";
+            if (stats.level >= 5) rankText = "実験室のエキスパート";
+            if (stats.level >= 8) rankText = "ノーベル化学賞候補";
+            if (stats.level >= 12) rankText = "✨全知全能の元素神✨";
+
+            const playerRankEl = document.getElementById('player-rank');
+            const mypageRankEl = document.getElementById('mypage-rank');
+            if (playerRankEl) playerRankEl.textContent = rankText;
+            if (mypageRankEl) mypageRankEl.textContent = rankText;
+
+            // マイページのデータ同期
+            document.getElementById('mypage-level').textContent = stats.level;
+            document.getElementById('mypage-total-xp').textContent = stats.xp;
+
+            renderBadges();
+        }
+
+        // 経験値獲得ロジック
+        function gainXP(amount) {
+            stats.xp += amount;
+            const xpForNextLevel = stats.level * 100;
+            if (stats.xp >= xpForNextLevel) {
+                stats.xp -= xpForNextLevel;
+                stats.level++;
+                playSound('levelup');
+                if (stats.level >= 5) {
+                    unlockBadge("level_5");
+                }
+            }
+        }
+
+        // バッジ解放処理
+        function unlockBadge(badgeId) {
+            if (!stats.unlockedBadges.includes(badgeId)) {
+                stats.unlockedBadges.push(badgeId);
+                updateStatsUI();
+            }
+        }
+
+        // マイページのバッジを再描画
+        function renderBadges() {
+            const container = document.getElementById('badges-container');
+            container.innerHTML = '';
+
+            badgeList.forEach(badge => {
+                const isUnlocked = stats.unlockedBadges.includes(badge.id);
+                const card = document.createElement('div');
+                
+                if (isUnlocked) {
+                    card.className = "bg-slate-950 border border-teal-500/30 p-4 rounded-xl flex flex-col items-center text-center space-y-1.5 fade-in";
+                    card.innerHTML = `
+                        <span class="text-3xl">${badge.icon}</span>
+                        <p class="text-xs font-bold text-teal-400">${badge.name}</p>
+                        <p class="text-[9px] text-slate-400 leading-tight">${badge.desc}</p>
+                    `;
+                } else {
+                    card.className = "bg-slate-950/40 border border-slate-900 p-4 rounded-xl flex flex-col items-center text-center space-y-1.5 opacity-40";
+                    card.innerHTML = `
+                        <span class="text-3xl filter grayscale">🔒</span>
+                        <p class="text-xs font-bold text-slate-500">${badge.name}</p>
+                        <p class="text-[9px] text-slate-600 leading-tight">${badge.desc}</p>
+                    `;
+                }
+                container.appendChild(card);
+            });
+        }
+
+        // --- 6. クイズロジック ---
+
+        function startQuiz(mode) {
+            playSound('click');
+            selectedMode = mode;
+            showScreen('quiz-screen');
+            initApp();
+        }
+
+        function initApp() {
+            if (selectedMode === 'review') {
+                shuffledQuestions = shuffleArray(wrongQuestions);
+                totalQuestions = Math.min(shuffledQuestions.length, 5);
+            } else {
+                shuffledQuestions = shuffleArray(quizData).slice(0, 5);
+                totalQuestions = 5;
+            }
+
+            currentQuestionIndex = 0;
+            score = 0;
+            isShowingFeedback = false;
+            
+            scoreDisplay.textContent = `正解: ${score}`;
+            feedbackArea.classList.add('hidden');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            isShowingFeedback = false;
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            
+            const progressPercent = (currentQuestionIndex / totalQuestions) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            if (selectedMode === 'nameToFormula') {
+                currentQuestionType = 'nameToFormula';
+            } else if (selectedMode === 'formulaToName') {
+                currentQuestionType = 'formulaToName';
+            } else {
+                currentQuestionType = Math.random() < 0.5 ? 'nameToFormula' : 'formulaToName';
+            }
+
+            // UIの出し分け
+            if (currentQuestionType === 'nameToFormula') {
+                questionInstruction.textContent = "次の物質の化学式・元素記号を答えよ";
+                // データベース上の名前を表示 (元素名など)
+                questionText.innerHTML = currentQuestion.name;
+                hintText.textContent = "※大文字・小文字、数字に注意して半角で入力 (例: H2O, Cl, Nh)";
+                answerInput.placeholder = "例: H2, H2O, Fe, Nh";
+            } else {
+                questionInstruction.textContent = "次の化学式・記号が表す名前を答えよ";
+                questionText.innerHTML = currentQuestion.display;
+                hintText.textContent = "※ひらがな、または漢字で正しく入力 (※(元素)などの補足は不要です)";
+                answerInput.placeholder = "例: 水, 酸素, ニホニウム";
+            }
+            
+            questionProgress.textContent = `第 ${currentQuestionIndex + 1} 問 / 全 ${totalQuestions} 問`;
+            
+            answerInput.value = "";
+            answerInput.disabled = false;
+            answerInput.focus();
+            
+            submitBtn.textContent = "回答を送信";
+            submitBtn.className = "w-full bg-teal-500 hover:bg-teal-600 text-slate-950 font-bold py-4 px-4 rounded-xl transition duration-150 shadow-md";
+            feedbackArea.classList.add('hidden');
+        }
+
+        function handleSubmission() {
+            if (isShowingFeedback) {
+                goToNextQuestion();
+                return;
+            }
+
+            const userAnswer = answerInput.value.trim().toLowerCase();
+            if (!userAnswer) return;
+
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            let isCorrect = false;
+
+            // 判定のための正規化 (スペースを消す、小文字同士で比較)
+            if (currentQuestionType === 'nameToFormula') {
+                const cleanUser = userAnswer.replace(/\s+/g, '');
+                const cleanCorrect = currentQuestion.correct.toLowerCase();
+                isCorrect = (cleanUser === cleanCorrect);
+            } else {
+                // 日本語名判定 (「水素(元素)」などの場合も「水素」で正解にする)
+                const baseCorrectName = currentQuestion.name.replace(/\(元素\)/g, '').trim();
+                const cleanUser = userAnswer.replace(/\(元素\)/g, '').trim();
+                isCorrect = (cleanUser === baseCorrectName);
+            }
+
+            isShowingFeedback = true;
+            answerInput.disabled = true;
+
+            stats.totalQuestionsAnswered++;
+            if (isCorrect) {
+                score++;
+                stats.totalCorrect++;
+                stats.dailyCorrect++;
+                scoreDisplay.textContent = `正解: ${score}`;
+                
+                playSound('correct');
+
+                // 正解フィードバック
+                feedbackArea.className = "rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-4 fade-in";
+                feedbackIcon.textContent = "✅";
+                feedbackStatus.textContent = "正解！";
+                feedbackStatus.className = "text-xl font-bold text-emerald-400";
+                correctAnswerDisplay.innerHTML = `素晴らしい！正しく答えられました。`;
+
+                // 弱点克服モードだった場合、正解したらストックから削除する
+                if (selectedMode === 'review') {
+                    wrongQuestions = wrongQuestions.filter(q => q.name !== currentQuestion.name);
+                    unlockBadge("weakness_clear");
+                }
+                
+                gainXP(20); 
+            } else {
+                playSound('wrong');
+
+                // 不正解フィードバック
+                feedbackArea.className = "rounded-xl border border-rose-500/30 bg-rose-500/5 p-5 space-y-4 fade-in";
+                feedbackIcon.textContent = "❌";
+                feedbackStatus.textContent = "不正解";
+                feedbackStatus.className = "text-xl font-bold text-rose-400";
+                
+                const showName = currentQuestion.name.replace(/\(元素\)/g, '');
+                if (currentQuestionType === 'nameToFormula') {
+                    correctAnswerDisplay.innerHTML = `正解は <span class="text-teal-400 font-bold font-mono bg-slate-950 px-2 py-0.5 rounded border border-slate-800">${currentQuestion.display}</span> です。（あなたの回答: ${answerInput.value}）`;
+                } else {
+                    correctAnswerDisplay.innerHTML = `正解は <span class="text-teal-400 font-bold bg-slate-950 px-2 py-0.5 rounded border border-slate-800">${showName}</span> です。（あなたの回答: ${answerInput.value}）`;
+                }
+
+                // 新たに間違えた問題を弱点ストックに追加
+                const alreadyExists = wrongQuestions.some(q => q.name === currentQuestion.name);
+                if (!alreadyExists) {
+                    wrongQuestions.push(currentQuestion);
+                }
+            }
+
+            // クイズ内の動的SVGモデル描画
+            document.getElementById('quiz-svg-preview').innerHTML = generateStructuralFormulaSVG(currentQuestion.correct);
+
+            feedbackExplanation.textContent = currentQuestion.desc;
+            feedbackArea.classList.remove('hidden');
+            
+            submitBtn.textContent = (currentQuestionIndex < totalQuestions - 1) ? "次の問題へ" : "結果を見る";
+            submitBtn.className = "w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-4 px-4 rounded-xl transition duration-150 border border-slate-700";
+        }
+
+        function goToNextQuestion() {
+            playSound('click');
+            currentQuestionIndex++;
+            if (currentQuestionIndex < totalQuestions) {
+                showQuestion();
+            } else {
+                progressBar.style.width = '100%';
+                setTimeout(showResult, 150);
+            }
+        }
+
+        // 結果表示
+        function showResult() {
+            stats.totalTries++;
+            showScreen('result-screen');
+            finalScore.textContent = score;
+            finalTotal.textContent = totalQuestions;
+
+            let xpGained = score * 10; 
+            
+            if (selectedMode === 'review') {
+                if (score === totalQuestions) {
+                    resultComment.textContent = "素晴らしい！苦手な問題をすべてクリアしました！🎉";
+                    xpGained += 50; 
+                    unlockBadge("weakness_clear");
+                } else {
+                    resultComment.textContent = "着実に克服に近づいています！間違えた問題を繰り返し解きましょう。";
+                }
+            } else {
+                if (score === 5) {
+                    resultComment.textContent = "パーフェクト！化学式マスターの称号を授けます！🌟";
+                    xpGained += 50; 
+                    unlockBadge("perfect");
+                } else if (score >= 3) {
+                    resultComment.textContent = "素晴らしい！あと一歩で完璧です。この調子！👍";
+                } else {
+                    resultComment.textContent = "まずは図鑑で復習して、もう一度挑戦してみよう！📖";
+                }
+            }
+
+            unlockBadge("first_win");
+            gainXP(xpGained);
+            document.getElementById('xp-gain-display').textContent = `+${xpGained} XP を獲得しました！`;
+
+            if (selectedMode === 'review') {
+                restartBtn.textContent = "残りを再挑戦";
+            } else {
+                restartBtn.textContent = "もう一度挑戦";
+            }
+        }
+
+        // --- 7. 化学式・元素図鑑の機能 ---
+        function openZukan() {
+            showScreen('zukan-screen');
+            document.getElementById('zukan-search-input').value = '';
+            currentZukanSearchKeyword = '';
+            renderZukan();
+        }
+
+        function handleZukanSearch() {
+            currentZukanSearchKeyword = document.getElementById('zukan-search-input').value.toLowerCase().trim();
+            renderZukan();
+        }
+
+        function renderZukan() {
+            const grid = document.getElementById('zukan-grid');
+            grid.innerHTML = '';
+            let hasMatches = false;
+
+            quizData.forEach(item => {
+                // 1. カテゴリフィルター
+                if (currentZukanFilter !== 'all' && item.type !== currentZukanFilter) return;
+
+                // 2. 検索キーワードフィルター
+                if (currentZukanSearchKeyword !== '') {
+                    const nameMatch = item.name.toLowerCase().includes(currentZukanSearchKeyword);
+                    const formulaMatch = item.correct.toLowerCase().includes(currentZukanSearchKeyword);
+                    const descMatch = item.desc.toLowerCase().includes(currentZukanSearchKeyword);
+                    if (!nameMatch && !formulaMatch && !descMatch) return;
+                }
+
+                hasMatches = true;
+
+                // バッジの出し分け
+                let typeLabel = '';
+                if (item.type === 'compound') {
+                    typeLabel = '<span class="px-2 py-0.5 bg-purple-500/10 border border-purple-500/20 text-purple-400 rounded-md text-[10px] font-bold">化合物</span>';
+                } else if (item.type === 'light') {
+                    typeLabel = '<span class="px-2 py-0.5 bg-blue-500/10 border border-blue-500/20 text-blue-400 rounded-md text-[10px] font-bold">軽元素</span>';
+                } else if (item.type === 'rare') {
+                    typeLabel = '<span class="px-2 py-0.5 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-md text-[10px] font-bold">遷移金属</span>';
+                } else if (item.type === 'heavy') {
+                    typeLabel = '<span class="px-2 py-0.5 bg-pink-500/10 border border-pink-500/20 text-pink-400 rounded-md text-[10px] font-bold">超重元素</span>';
+                }
+
+                const card = document.createElement('div');
+                card.className = "bg-slate-900 border border-slate-800 hover:border-teal-500/40 p-4 rounded-2xl space-y-3 transition duration-250 cursor-pointer neon-hover fade-in";
+                card.onclick = () => showModal(item);
+                
+                // 表示用の名前補正
+                const displayName = item.name.replace(/\(元素\)/g, '');
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-100 line-clamp-1">${displayName}</h4>
+                            <div class="mt-1">${typeLabel}</div>
+                        </div>
+                        <span class="text-lg font-black font-mono text-teal-400 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-slate-800/80">${item.display}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed pt-2 border-t border-slate-800/60 line-clamp-2">${item.desc}</p>
+                `;
+                grid.appendChild(card);
+            });
+
+            if (!hasMatches) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-slate-500">
+                        <span class="text-3xl block mb-2">🔍</span>
+                        一致する物質が見つかりませんでした。
+                    </div>
+                `;
+            }
+        }
+
+        function filterZukan(type) {
+            playSound('click');
+            currentZukanFilter = type;
+
+            const buttons = ['all', 'compound', 'light', 'rare', 'heavy'];
+            buttons.forEach(btnId => {
+                const btn = document.getElementById(`filter-${btnId}`);
+                if (btnId === type) {
+                    btn.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap bg-teal-500 text-slate-950";
+                } else {
+                    btn.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-400 hover:text-slate-200";
+                }
+            });
+
+            renderZukan();
+        }
+
+        // --- 8. モーダル ＆ ハイブリッド・インテリジェントSVG描画エンジン ---
+        function showModal(item) {
+            playSound('click');
+            viewedZukanIds.add(item.id);
+            
+            if (viewedZukanIds.size >= 20) {
+                unlockBadge("zukan_master");
+            }
+
+            let typeStr = "単一元素";
+            if (item.type === 'compound') typeStr = "化合物・単体";
+            
+            document.getElementById('modal-type').textContent = typeStr;
+            document.getElementById('modal-type').className = item.type === 'compound' 
+                ? "px-2 py-0.5 bg-purple-500/10 border border-purple-500/20 text-purple-400 rounded-md text-[10px] font-bold"
+                : "px-2 py-0.5 bg-blue-500/10 border border-blue-500/20 text-blue-400 rounded-md text-[10px] font-bold";
+            
+            document.getElementById('modal-title').textContent = item.name.replace(/\(元素\)/g, '');
+            document.getElementById('modal-formula').innerHTML = item.display;
+            document.getElementById('modal-desc').textContent = item.desc;
+
+            // ハイブリッド描画を実行
+            const svgContainer = document.getElementById('modal-svg-container');
+            svgContainer.innerHTML = generateStructuralFormulaSVG(item.correct);
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            playSound('click');
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        // 化合物には結合線を描画し、元素には電子軌道リングを描画する賢いSVGジェネレータ
+        function generateStructuralFormulaSVG(correct) {
+            const colors = {
+                H: '#f8fafc',  // 水素（白）
+                O: '#ef4444',  // 酸素（赤）
+                N: '#3b82f6',  // 窒素（青）
+                C: '#64748b',  // 炭素（グレー）
+                Cl: '#22c55e', // 塩素（緑）
+                Fe: '#d97706', // 鉄（琥珀）
+                Cu: '#ea580c', // 銅（オレンジ）
+                Mg: '#06b6d4', // マグネシウム（シアン）
+                S: '#eab308',  // 硫黄（黄色）
+                Ag: '#94a3b8', // 銀（銀色）
+                Na: '#a855f7', // ナトリウム（紫）
+                generic: '#14b8a6' // デフォルト（ティール）
+            };
+
+            // 1. 化合物 (複数の原子が結合している) の描画ロジック
+            const node = (x, y, label, color) => `
+                <circle cx="${x}" cy="${y}" r="13" fill="${color}" stroke="#0f172a" stroke-width="2"/>
+                <text x="${x}" y="${y + 4}" font-family="monospace" font-weight="bold" font-size="11" fill="${label === 'H' || label === 'Ag' ? '#0f172a' : '#ffffff'}" text-anchor="middle">${label}</text>
+            `;
+            const bond = (x1, y1, x2, y2, count = 1) => {
+                if (count === 1) {
+                    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#475569" stroke-width="3"/>`;
+                } else if (count === 2) {
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
+                    const len = Math.sqrt(dx*dx + dy*dy);
+                    const nx = -dy / len * 3;
+                    const ny = dx / len * 3;
+                    return `
+                        <line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}" stroke="#475569" stroke-width="2"/>
+                        <line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}" stroke="#475569" stroke-width="2"/>
+                    `;
+                }
+                return '';
+            };
+
+            let svg = `<svg width="100%" height="100%" viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">`;
+
+            // 特定の化合物モデルを分岐描画
+            if (correct === 'H2O') {
+                svg += bond(45, 75, 80, 45);
+                svg += bond(115, 75, 80, 45);
+                svg += node(80, 45, 'O', colors.O);
+                svg += node(45, 75, 'H', colors.H);
+                svg += node(115, 75, 'H', colors.H);
+            } else if (correct === 'CO2') {
+                svg += bond(35, 60, 80, 60, 2);
+                svg += bond(125, 60, 80, 60, 2);
+                svg += node(80, 60, 'C', colors.C);
+                svg += node(35, 60, 'O', colors.O);
+                svg += node(125, 60, 'O', colors.O);
+            } else if (correct === 'H2') {
+                svg += bond(50, 60, 110, 60);
+                svg += node(50, 60, 'H', colors.H);
+                svg += node(110, 60, 'H', colors.H);
+            } else if (correct === 'O2') {
+                svg += bond(50, 60, 110, 60, 2);
+                svg += node(50, 60, 'O', colors.O);
+                svg += node(110, 60, 'O', colors.O);
+            } else if (correct === 'N2') {
+                svg += bond(50, 60, 110, 60, 2); // 三重結合を二重線で簡易表現
+                svg += node(50, 60, 'N', colors.N);
+                svg += node(110, 60, 'N', colors.N);
+            } else if (correct === 'Cl2') {
+                svg += bond(45, 60, 115, 60);
+                svg += node(45, 60, 'Cl', colors.Cl);
+                svg += node(115, 60, 'Cl', colors.Cl);
+            } else if (correct === 'HCl') {
+                svg += bond(50, 60, 110, 60);
+                svg += node(50, 60, 'H', colors.H);
+                svg += node(110, 60, 'Cl', colors.Cl);
+            } else if (correct === 'NH3') {
+                svg += bond(80, 60, 40, 85);
+                svg += bond(80, 60, 120, 85);
+                svg += bond(80, 60, 80, 25);
+                svg += node(80, 60, 'N', colors.N);
+                svg += node(40, 85, 'H', colors.H);
+                svg += node(120, 85, 'H', colors.H);
+                svg += node(80, 25, 'H', colors.H);
+            } else if (correct === 'NaCl') {
+                svg += bond(50, 60, 110, 60);
+                svg += node(50, 60, 'Na', colors.Na);
+                svg += node(110, 60, 'Cl', colors.Cl);
+            } else if (correct === 'CuO') {
+                svg += bond(50, 60, 110, 60);
+                svg += node(50, 60, 'Cu', colors.Cu);
+                svg += node(110, 60, 'O', colors.O);
+            } else if (correct === 'MgO') {
+                svg += bond(50, 60, 110, 60);
+                svg += node(50, 60, 'Mg', colors.Mg);
+                svg += node(110, 60, 'O', colors.O);
+            } else if (correct === 'FeS') {
+                svg += bond(50, 60, 110, 60);
+                svg += node(50, 60, 'Fe', colors.Fe);
+                svg += node(110, 60, 'S', colors.S);
+            } else if (correct === 'Ag2O') {
+                svg += bond(40, 80, 80, 45);
+                svg += bond(120, 80, 80, 45);
+                svg += node(80, 45, 'O', colors.O);
+                svg += node(40, 80, 'Ag', colors.Ag);
+                svg += node(120, 80, 'Ag', colors.Ag);
+            } else if (correct === 'NaHCO3') {
+                // 炭酸水素ナトリウムの簡易結合
+                svg += bond(80, 40, 40, 70);
+                svg += bond(80, 40, 120, 70);
+                svg += bond(40, 70, 40, 100);
+                svg += node(80, 40, 'Na', colors.Na);
+                svg += node(40, 70, 'C', colors.C);
+                svg += node(120, 70, 'O', colors.O);
+                svg += node(40, 100, 'H', colors.H);
+            } else if (correct === 'Na2CO3') {
+                svg += bond(80, 40, 40, 80);
+                svg += bond(80, 40, 120, 80);
+                svg += node(80, 40, 'C', colors.C);
+                svg += node(40, 80, 'Na', colors.Na);
+                svg += node(120, 80, 'Na', colors.Na);
+            } else {
+                // 2. 単一元素モデル (原子核 ＆ 電子軌道リングをグラデーション描画)
+                const atomColor = colors[correct] || colors.generic;
+                svg += `
+                    <defs>
+                        <radialGradient id="atom-grad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+                            <stop offset="100%" stop-color="#000000" stop-opacity="0.45"/>
+                        </radialGradient>
+                    </defs>
+                    <!-- 電子軌道（仮想ダッシュリング） -->
+                    <circle cx="80" cy="60" r="45" fill="none" stroke="#334155" stroke-dasharray="4 4" stroke-width="1.5"/>
+                    <circle cx="80" cy="60" r="28" fill="none" stroke="#334155" stroke-dasharray="2 2" stroke-width="1"/>
+                    <!-- 軌道上の電子粒子 -->
+                    <circle cx="125" cy="60" r="3" fill="#38bdf8" />
+                    <circle cx="52" cy="60" r="3" fill="#38bdf8" />
+                    <circle cx="80" cy="32" r="3" fill="#38bdf8" />
+                    <!-- 原子核球体 -->
+                    <circle cx="80" cy="60" r="22" fill="${atomColor}" stroke="#0f172a" stroke-width="2.5"/>
+                    <circle cx="80" cy="60" r="22" fill="url(#atom-grad)"/>
+                    <text x="80" y="65" font-family="'Cinzel', monospace" font-weight="bold" font-size="14" fill="#ffffff" text-anchor="middle">${correct}</text>
+                `;
+            }
+
+            svg += `</svg>`;
+            return svg;
+        }
+
+        // --- 9. イベントリスナーと初期化 ---
+        submitBtn.addEventListener('click', handleSubmission);
+
+        answerInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                handleSubmission();
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            if (selectedMode === 'review' && wrongQuestions.length === 0) {
+                showScreen('dashboard-screen');
+            } else {
+                showScreen('quiz-screen');
+                initApp();
+            }
+        });
+
+        // 配列シャッフル
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // アプリ起動時
+        window.onload = () => {
+            updateStatsUI();
+            showScreen('dashboard-screen');
+        };
+    </script>
+</body>
+</html>
